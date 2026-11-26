@@ -1,4 +1,13 @@
-﻿// Initialization
+﻿// Ambivid configuration
+//------------------------------------------------------------
+const CONFIG = {
+    ANIMATION_INTERVAL: 40,
+    RESUME_INTERVAL: 30,
+    CONTROL_BAR_WIDTH: 1114,
+    BUTTON_ICON_SIZE: 18
+};
+
+// Initialization
 //------------------------------------------------------------
 var video; // The first video element on the page
 var ambivid; // The Ambivid animation instance
@@ -105,7 +114,7 @@ function createBtn() {
     ambividBtn.classList.add("ytp-button", "AmbividBtn");
     var img = document.createElement('img');
     img.src = chrome.runtime.getURL("icon.png");
-    img.height = 18;
+    img.height = CONFIG.BUTTON_ICON_SIZE;
     img.alt = "A";
 
     ambividBtn.appendChild(img);
@@ -160,7 +169,7 @@ function positionVideo() {
 }
 
 function scaleVideoBar() {
-    document.getElementsByClassName("ytp-chrome-bottom")[0].style.width = "1114px";
+    document.getElementsByClassName("ytp-chrome-bottom")[0].style.width = CONFIG.CONTROL_BAR_WIDTH + "px";
 }
 
 // Restore the video to its original position.
@@ -220,7 +229,7 @@ function Ambivid(video) {
                 if (!video.paused) {
                     ctxAmbivid.drawImage(video, 0, 0);
                 }
-            }, 40);
+            }, CONFIG.ANIMATION_INTERVAL);
             video.play();
         }
     };
@@ -247,7 +256,7 @@ function Ambivid(video) {
             if (!video.paused) {
                 ctxAmbivid.drawImage(video, 0, 0);
             }
-        }, 30);
+        }, CONFIG.RESUME_INTERVAL);
     };
 
     this.IsRunning = function () {

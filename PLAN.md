@@ -38,7 +38,7 @@ Read `AGENTS.md` first.
 
 ## T2 — Extract config constants
 
-- Status: [ ] TODO
+- Status: [x] DONE
 - Depends on: T1
 - Files: `Ambivid.js`
 
