@@ -15,7 +15,7 @@ Owner decisions already made:
 
 ## T1 — Clean up deprecated JS, dead code and comments
 
-- Status: [ ] TODO
+- Status: [x] DONE
 - Depends on: none
 - Files: `Ambivid.js`
 

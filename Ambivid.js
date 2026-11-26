@@ -1,22 +1,21 @@
-﻿// THIS IS INIT
+﻿// Initialization
 //------------------------------------------------------------
-var video; // Represent the 1st video tag in a page
-var ambivid; //Will represent the core of Ambivid annimation
+var video; // The first video element on the page
+var ambivid; // The Ambivid animation instance
 var videoPlaying;
 var player, playerParent, playerIndexInParent;
 var zindex = 1999999999 + 1;
 
-
-window.addEventListener("yt-navigate-finish", function (event) {
+window.addEventListener("yt-navigate-finish", function () {
     if (window.location.href.indexOf("/watch") != -1) {
         if (!document.getElementById("AmbividBtn")) {
 
-            //ajoute le btn sur le player
+            // Add the button to the player controls.
             createBtn().addEventListener('click', function () {
                 StartAmbivid();
             });
 
-            //si on clique sur le plein ecran
+            // Pause or resume the animation when fullscreen is toggled.
             document.getElementsByClassName("ytp-fullscreen-button")[0].addEventListener("click", function () {
                 if (ambivid != null) {
                     if (ambivid.IsRunning()) {
@@ -30,17 +29,16 @@ window.addEventListener("yt-navigate-finish", function (event) {
     }
 });
 
-// Start and Stop Methode
+// Start and stop methods
 //------------------------------------------------------------
 function StartAmbivid() {
-    // If ambivid doesnt already exist we can proceed to initialization
+    // Initialize Ambivid only if it is not already running.
     if (ambivid == null && window.location.href.indexOf("watch") > -1) {
         video = getVideo();
 
-        // THIS IS CORE
-        //------------------------------------------------------------
+        // Set up the player and canvas.
         if (video != null) {
-            player = getPlayer(); // Represent the video player
+            player = getPlayer(); // The YouTube video player
             playerParent = player.parentNode;
             playerIndexInParent = Array.prototype.indexOf.call(playerParent.childNodes, player);
 
@@ -72,26 +70,25 @@ function StopAmbivid() {
         deleteContainer();
         reloadScrollBars();
         ambivid = null;
-        //Don't stop the video if she was running  
+        // Resume playback only if the video was playing before Ambivid stopped.
         if (videoPlaying) video.play();
     }
 }
 
 
 
-document.onkeydown = function (evt) {
-    evt = evt || window.event;
-    if (evt.keyCode == 27) {
+document.addEventListener("keydown", function (event) {
+    if (event.key === "Escape") {
         StopAmbivid();
     }
-};
+});
 
-//Si clique sur suivant / précédent
+// Stop Ambivid when navigating to the previous or next video.
 window.onpopstate = function () {
     StopAmbivid();
-}
+};
 
-// Stop Ambivid with click on the element whitout propagation
+// Stop Ambivid when the clicked element is the container itself.
 function stopAmbividWithClickOn(e) {
     if (e.target === this) {
         StopAmbivid();
@@ -99,11 +96,11 @@ function stopAmbividWithClickOn(e) {
 }
 
 
-//THIS IS FUNCTIONS
+// Helper functions
 //------------------------------------------------------------
 function createBtn() {
     var ambividBtn = document.createElement('button');
-    ambividBtn.id = "AmbividBtn"
+    ambividBtn.id = "AmbividBtn";
     ambividBtn.title = "Start Ambivid";
     ambividBtn.classList.add("ytp-button", "AmbividBtn");
     var img = document.createElement('img');
@@ -117,17 +114,17 @@ function createBtn() {
     return ambividBtn;
 }
 
-// Get the firstVideoOnThePage
+// Get the first video element on the page.
 function getVideo() {
     return document.getElementsByTagName("video")[0];
 }
 
-// Get the YouTube video player
+// Get the YouTube video player.
 function getPlayer() {
     return document.getElementById("movie_player");
 }
 
-// Create the main container over the page
+// Create the container that overlays the page.
 function createContainer() {
     var container = document.createElement("div");
     container.id = "AmbividMainContainer";
@@ -136,28 +133,27 @@ function createContainer() {
     container.addEventListener("click", stopAmbividWithClickOn);
 }
 
-// Create the canvas and his container
+// Create the canvas and its container.
 function createCanvas() {
-    //The Canvas container
+    // The canvas container.
     var canvasContainer = document.createElement("div");
     document.getElementById("AmbividMainContainer").appendChild(canvasContainer);
     canvasContainer.id = "AmbividCanvasContainer";
     canvasContainer.style.zIndex = zindex + 1;
 
-    //The Canvas himself
+    // The canvas itself.
     var canvas = document.createElement("canvas");
     canvas.style.position = "absolute";
     document.getElementById("AmbividMainContainer").appendChild(canvas);
     canvas.id = "AmbividCanvas";
-    //canvasContainer.style.zIndex = zindex + 1;
 
-    //Click on the canvas container stop Ambivid
+    // Clicking the canvas stops Ambivid.
     canvas.addEventListener("click", stopAmbividWithClickOn);
 }
 
-// Put the video in the middle of the screen AND Create his container
+// Center the video on the screen and move it into its container.
 function positionVideo() {
-    //Position the video itself
+    // Position the video itself.
     player.className += " AmbividPlayer";
     document.getElementById("AmbividCanvasContainer").appendChild(player);
     player.style.zIndex = zindex + 1;
@@ -167,15 +163,15 @@ function scaleVideoBar() {
     document.getElementsByClassName("ytp-chrome-bottom")[0].style.width = "1114px";
 }
 
-// Put back the video to his original position
+// Restore the video to its original position.
 function resetpositionVideo() {
     player.style.zIndex = 10;
     player.className = player.className.replace(" AmbividPlayer", "");
-    //Deplace player dans son parent original à son même index de child
+    // Move the player back into its original parent at the same child index.
     playerParent.insertBefore(player, playerParent.children[playerIndexInParent]);
 }
 
-// Create the main container over the page
+// Remove the Ambivid container from the page.
 function deleteContainer() {
     var container = document.getElementById("AmbividMainContainer");
     document.body.removeChild(container);
@@ -189,10 +185,9 @@ function unloadScrollBars() {
     document.documentElement.style.overflow = 'hidden';
 }
 
-//Interract with Theater Mod (!!!Theader Mod is required so the progress bar can work correctly!!!)
+// Interact with theater mode (required for the progress bar to work correctly).
 function isTheaterMod() {
     return document.getElementById("player").classList.contains("ytp-large-width-mode");
-
 }
 
 function toggleTheaterMode() {
@@ -209,60 +204,53 @@ function toggleFullScreen() {
     }
 }
 
-// document.addEventListener('fullscreenchange', (event) => {
-//     if (document.fullscreenElement) {
-//         console.log(`Element entered full-screen mode.`);
-//         console.log(document.fullscreenElement);
-//     }
-// });
-
-//AMBIVID CORE
+// Ambivid core
 //------------------------------------------------------------
 function Ambivid(video) {
     var canvasAmbivid = document.getElementById('AmbividCanvas');
     var ctxAmbivid = canvasAmbivid.getContext('2d');
-    var annimation;
+    var animation;
 
     this.Start = function () {
         canvasAmbivid.setAttribute('width', video.videoWidth);
         canvasAmbivid.setAttribute('height', video.videoHeight);
 
-        if (annimation == null) {
-            annimation = window.setInterval(function () {
+        if (animation == null) {
+            animation = window.setInterval(function () {
                 if (!video.paused) {
                     ctxAmbivid.drawImage(video, 0, 0);
                 }
             }, 40);
             video.play();
         }
-    }
+    };
 
     this.Stop = function () {
-        window.clearInterval(annimation);
-        annimation = null;
+        window.clearInterval(animation);
+        animation = null;
         ctxAmbivid.clearRect(0, 0, canvasAmbivid.width, canvasAmbivid.height);
-        //Define if the video is playing to reset the state later
+        // Record whether the video was playing so playback can be restored later.
         videoPlaying = isVideoPlaying();
-    }
+    };
 
     function isVideoPlaying() {
         return video.currentTime > 0 && !video.paused && !video.ended;
     }
 
     this.Pause = function () {
-        window.clearInterval(annimation);
-        annimation = null;
-    }
+        window.clearInterval(animation);
+        animation = null;
+    };
 
     this.Resume = function () {
-        annimation = window.setInterval(function () {
+        animation = window.setInterval(function () {
             if (!video.paused) {
                 ctxAmbivid.drawImage(video, 0, 0);
             }
         }, 30);
-    }
+    };
 
     this.IsRunning = function () {
-        return annimation != null;
-    }
+        return animation != null;
+    };
 }
