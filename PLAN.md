@@ -1,134 +1,149 @@
 # Ambivid 3.0.0 — Task Plan
 
-Goal: ship Manifest V3 packages for Chrome, Opera and Firefox, one zip per browser, with no toolbar button and no API permissions.
+Goal: modernize `Ambivid.js`, make stopping reliable, and integrate the player button into the YouTube control bar.
 
-Read `AGENTS.md` first. Each task is self-contained. Do not read or edit other tasks.
+Read `AGENTS.md` first. Each task is self-contained. Do not read or edit other tasks. Tasks run in order on `main`.
+
+Owner decisions already made:
+
+- One Esc press stops Ambivid completely, including leaving fullscreen.
+- Stop only undoes the fullscreen state Ambivid itself started. F11 and user-started fullscreen are left alone.
+- Config constants cover: animation intervals, canvas size and blur, control bar width, button icon size.
+- Comments: remove commented-out code and dead code, rewrite French comments in English, fix grammar and spelling of kept comments.
 
 ---
 
-## T1 — Add MV3 manifests for Chrome, Opera and Firefox
+## T1 — Clean up deprecated JS, dead code and comments
 
-- Status: [x] DONE
+- Status: [ ] TODO
 - Depends on: none
-- Files: `manifest.json`, `manifests/`, `icon*.png`
+- Files: `Ambivid.js`
 
 Read `AGENTS.md` first.
 
-**Goal:** Add three MV3 manifests in `manifests/` to replace the root MV2 manifest.
+**Goal:** `Ambivid.js` uses current JavaScript and contains no dead code or stale comments.
 
 **Done when:**
 
-- `manifests/chrome.json`, `manifests/opera.json` and `manifests/firefox.json` exist, are valid JSON and use `manifest_version: 3`.
-- Version is `3.0.0` and the homepage is the GitHub repo URL.
-- No `background`, `page_action`, `action`, `permissions` or `host_permissions` keys.
-- The content script matches `*://*.youtube.com/*` and loads `Ambivid.js` and `player.css`.
-- The player icon (`icon.png`) is exposed as a web-accessible resource scoped to YouTube.
-- Manifest icons keep the existing sizes: 16, 32, 48, 64 and 128.
-- All manifest-referenced icons exist and are tracked in the repository.
-- Chrome and Opera manifests contain no Firefox-only keys.
-- Firefox manifest has `browser_specific_settings.gecko.id = "ambivid@azurewebsites.net"`, `strict_min_version = "140.0"` and `data_collection_permissions.required = ["none"]`.
+- No deprecated keyboard event handling remains.
+- Commented-out code and unreachable code are gone.
+- Remaining comments are in English and accurate.
+- The visual behavior is unchanged.
 
-**Validation:** Parse all three manifests and compare their keys against this list.
+**Validation:** Rebuild and review the file. Owner confirms the effect still works on a watch page.
 
-**Commit:** `feat: add mv3 manifests`
+**Commit:** `refactor: modernize ambivid script`
 
 ---
 
-## T2 — Build per-browser packages
+## T2 — Extract config constants
 
-- Status: [x] DONE
+- Status: [ ] TODO
 - Depends on: T1
-- Files: `Gruntfile.js`, `manifests/`, `build/`, `dist/`
+- Files: `Ambivid.js`
 
 Read `AGENTS.md` first.
 
-**Goal:** One Grunt command produces one unpacked build and one zip per browser.
+**Goal:** Tunable values live in one global constant block at the top of the file.
 
 **Done when:**
 
-- `build/chrome/`, `build/opera/` and `build/firefox/` contain the matching manifest and only runtime files.
-- `dist/Ambivid-3.0.0-chrome.zip`, `dist/Ambivid-3.0.0-opera.zip` and `dist/Ambivid-3.0.0-firefox.zip` exist.
-- Zips have their files at the root and contain no `background.js` or development files.
-- Every file referenced by each manifest is present in its package.
+- One top-level constant block holds the animation intervals, canvas size and blur, control bar width and button icon size.
+- Those values are no longer duplicated inline.
+- Behavior is unchanged.
 
-**Validation:** Inspect each build folder and zip. Load `build/chrome` unpacked to confirm the manifest and assets; runtime behavior is checked in T4.
+**Validation:** Rebuild and confirm the values resolve to the same behavior as before.
 
-**Commit:** `build: package per browser`
+**Commit:** `refactor: extract ambivid config`
 
 ---
 
-## T3 — Make the build reproducible and remove legacy files
+## T3 — Fix Esc and fullscreen restore on stop
 
-- Status: [x] DONE
+- Status: [ ] TODO
 - Depends on: T2
-- Files: `package.json`, `package-lock.json`, `.gitignore`, `background.js`, `release/`
+- Files: `Ambivid.js`
 
 Read `AGENTS.md` first.
 
-**Goal:** A fresh checkout can install and build with npm, and no legacy MV2 files remain.
+**Goal:** Stopping always restores the page, whatever the fullscreen state.
 
 **Done when:**
 
-- `package.json` and `package-lock.json` pin the Grunt toolchain, use version `3.0.0` and provide `npm run build`.
-- A clean `npm install` followed by `npm run build` succeeds.
-- `.gitignore` covers `node_modules/`, `build/`, `dist/` and `published/`.
-- `background.js`, the root MV2 `manifest.json` and the old `release/` output are gone.
-- The dead URL is absent from source, manifests and packages.
+- A single Esc press stops Ambivid and restores the page, including while fullscreen.
+- Stopping by clicking the Ambivid canvas gives the same result as Esc.
+- Fullscreen is exited only when Ambivid entered it; F11 and user-started fullscreen are untouched.
+- Esc while Ambivid is not running has no side effect.
+- Start then stop leaves the player, page scroll and fullscreen state as before.
 
-**Validation:** Clean install and build. Search source and manifests for the dead URL and MV2 files.
+**Validation:** Rebuild and review the stop paths. Owner tests Esc, canvas click and F11 on a watch page.
 
-**Commit:** `chore: make build reproducible`
+**Commit:** `fix: stop ambivid on escape`
 
 ---
 
-## T4 — Make the content script MV3-ready
+## T4 — Align the player button icon
 
-- Status: [x] DONE
-- Depends on: T1, T2
+- Status: [ ] TODO
+- Depends on: T3
+- Files: `player.css`, `Ambivid.js`
+
+Read `AGENTS.md` first.
+
+**Goal:** The button and its icon are centered and aligned with the other player controls.
+
+**Done when:**
+
+- The button uses `display: block` and `text-align: center`.
+- The icon uses `margin: auto` and `height: 24px`.
+- No leftover margin or inline size overrides the icon.
+
+**Validation:** Owner checks the button on a watch page, in theater and fullscreen.
+
+**Commit:** `fix: align ambivid player button`
+
+---
+
+## T5 — Place the button after the fullscreen control
+
+- Status: [ ] TODO
+- Depends on: T4
 - Files: `Ambivid.js`, `player.css`
 
 Read `AGENTS.md` first.
 
-**Goal:** `Ambivid.js` runs under MV3 and the Ambivid button appears in the YouTube player without a toolbar action.
+**Goal:** The Ambivid button sits at the right of the fullscreen control, in the same container.
 
 **Done when:**
 
-- No MV2-only APIs remain (`chrome.extension.getURL`, `chrome.pageAction`, `chrome.declarativeContent`).
-- The player icon is resolved with `chrome.runtime.getURL`.
-- Dead background/popup messaging and stale website references are removed.
-- On a YouTube watch page, the in-player button appears and starts/stops the effect (owner-verified).
-- The Ambivid visual behavior is unchanged.
+- The button is the direct sibling after the fullscreen control.
+- It is vertically aligned with the other controls and uses the same spacing.
+- The button appears once per watch page and survives navigation and player re-render.
+- Nothing else in the control bar changes.
 
-**Validation:** Rebuild and check source for MV2-only APIs and stale references. Agent cannot load unpacked extensions or test a real YouTube page; owner loads `build/chrome` and verifies the button.
+**Validation:** Owner checks placement, spacing and alignment in normal, theater and fullscreen modes.
 
-**Commit:** `fix: update content script for mv3`
+**Commit:** `fix: position ambivid button in player controls`
 
 ---
 
-## T5 — Validate all three browsers and produce the release
+## T6 — Validate and package
 
-- Status: [x] DONE
-- Depends on: T1, T2, T3, T4
-- Files: `build/`, `dist/`, `PLAN.md`; source files only for blocker fixes
+- Status: [ ] TODO
+- Depends on: T1, T2, T3, T4, T5
+- Files: `build/`, `dist/`, `PLAN.md`; source only for blocker fixes
 
 Read `AGENTS.md` first.
 
-**Goal:** Confirm the three packages work in their browsers and regenerate the final 3.0.0 artifacts.
+**Goal:** The three 3.0.0 packages build and pass the checklist.
 
 **Done when:**
 
-- Each package passes the structural manifest/zip checks from `AGENTS.md`.
-- Browser checklist results are owner-verified.
-- `dist/` contains the three final zips.
-- Validation results are recorded in this task.
-- Any blocker found is fixed or reported to the owner.
+- `npm run build` succeeds and the three zips are regenerated.
+- Structural manifest and zip checks from `AGENTS.md` pass.
+- Owner browser checklist passes, including Esc, canvas click, F11, and button placement.
+- Results are recorded in this task.
 
-**Validation:** Agent runs structural checks and reports results. Browser checklist is performed by the owner; unavailable browsers are reported, not claimed as passed.
+**Validation:** Agent runs the structural checks. Browser checks are owner-performed; unavailable browsers are reported, not claimed as passed.
 
-**Validation results (2026-11-26):**
-
-- `npm run build` succeeded; all three final zips regenerated. Structural checks pass: valid MV3 manifests, 9 flat root files per zip, no MV2 APIs or dead URL.
-- Blocker fixed with owner approval: the Firefox-only `developer` key was removed from Chrome and Opera; Firefox uses `developer.name = "Jean-Charbel VANNIER"`.
-- Browser checklist owner-verified.
-
-**Commit:** `test: validate browser packages` (or `fix: ...` if a blocker was fixed)
+**Commit:** `test: validate ambivid controls`
