@@ -36,7 +36,7 @@ Read `AGENT.md` first.
 
 ## T2 — Build per-browser packages
 
-- Status: [ ] TODO
+- Status: [x] DONE
 - Depends on: T1
 - Files: `Gruntfile.js`, `manifests/`, `build/`, `dist/`
 

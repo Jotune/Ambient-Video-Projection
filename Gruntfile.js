@@ -1,80 +1,66 @@
 /*global module:false*/
 module.exports = function (grunt) {
 
-    // Project configuration.
-    grunt.initConfig({
-        // Metadata.
-        pkg: grunt.file.readJSON('manifest.json'),
-        banner: '/*! <%= pkg.name || pkg.name %> - v<%= pkg.version %> - ' +
-          '<%= grunt.template.today("yyyy-mm-dd") %>\n' +
-          '<%= pkg.homepage_url ? "* " + pkg.homepage_url + "\\n" : "" %>' +
-          '* Copyright (c) <%= grunt.template.today("yyyy") %> <%= pkg.author %>;' + ' */\n',
-        //' Licensed <%= _.pluck(pkg.licenses, "type").join(", ") %> */\n',
-        // Task configuration.
-        uglify: {
-            options: {
-                banner: '<%= banner %>',
-                preserveComments: false,
-                mangle: true
-            },
-            dist: {
-                files: {
-                    'release/Ambivid.js': 'Ambivid.js',
-                    'release/background.js': 'background.js'
-                }
-            }
-        },
-        cssmin: {
-            dist: {
-                files: {
-                    'release/player.css': 'player.css'
-                }
-            }
-        },
-        bump: {
-            options: {
-                files: ['manifest.json'],
-                commit: false,
-                createTag: false,
-                push: false
-            }
-        },
-        copy: {
-            main: {
-                files: [{
-                    src: 'manifest.json',
-                    dest: 'release/manifest.json'
-                },
-				{
-					src: 'icon.png',
-					dest: 'release/icon.png'
-				},
-				{
-					src: 'icon64.png',
-					dest: 'release/icon64.png'
-				}]
-            }
-        },
-        compress: {
-            main: {
-                options: {
-                    archive: 'published/Ambivid_' + grunt.template.today('yyyy-mm-dd-HH-MM') + '.zip'
-                },
-                cwd: "release/",
-                src: ['*'],
-                dest: '/'
-            }
-        }
-    });
+	var browsers = ['chrome', 'opera', 'firefox'];
+	var pkg = grunt.file.readJSON('manifests/chrome.json');
+	var version = pkg.version;
+	var runtimeFiles = [
+		'Ambivid.js',
+		'player.css',
+		'icon.png',
+		'icon16.png',
+		'icon32.png',
+		'icon48.png',
+		'icon64.png',
+		'icon128.png'
+	];
 
-    // These plugins provide necessary tasks.
-    grunt.loadNpmTasks('grunt-contrib-uglify');
-    grunt.loadNpmTasks('grunt-contrib-cssmin');
-   
-    grunt.loadNpmTasks('grunt-contrib-copy');
-    grunt.loadNpmTasks('grunt-contrib-compress');
+	function buildFiles(browser) {
+		var dest = 'build/' + browser + '/';
+		var files = [{
+			src: 'manifests/' + browser + '.json',
+			dest: dest + 'manifest.json'
+		}];
+		runtimeFiles.forEach(function (file) {
+			files.push({
+				src: file,
+				dest: dest + file
+			});
+		});
+		return files;
+	}
 
-    // Default task.
-    grunt.registerTask('default', ['uglify', 'cssmin', 'copy', 'compress']);
+	var copyTargets = {};
+	var compressTargets = {};
+	var tasks = [];
+
+	browsers.forEach(function (browser) {
+		copyTargets[browser] = {
+			files: buildFiles(browser)
+		};
+		compressTargets[browser] = {
+			options: {
+				archive: 'dist/Ambivid-' + version + '-' + browser + '.zip'
+			},
+			files: [{
+				expand: true,
+				cwd: 'build/' + browser + '/',
+				src: ['*'],
+				dest: ''
+			}]
+		};
+		tasks.push('copy:' + browser);
+		tasks.push('compress:' + browser);
+	});
+
+	grunt.initConfig({
+		copy: copyTargets,
+		compress: compressTargets
+	});
+
+	grunt.loadNpmTasks('grunt-contrib-copy');
+	grunt.loadNpmTasks('grunt-contrib-compress');
+
+	grunt.registerTask('default', tasks);
 
 };
