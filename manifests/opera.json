@@ -14,9 +14,6 @@
 		}
 	],
 	"description": "Creates lights effects around Youtube's video player corresponding to the video content",
-	"developer": {
-		"name": "jotune"
-	},
 	"homepage_url": "https://github.com/Jotune/Ambient-Video-Projection",
 	"icons": {
 		"16": "icon16.png",

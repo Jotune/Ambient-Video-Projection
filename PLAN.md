@@ -133,6 +133,6 @@ Read `AGENTS.md` first.
 - Each zip contains exactly 9 files at the root, every manifest-referenced file, no nested folders, and no `background.js`, development files or legacy output.
 - Source and packaged scripts have no MV2-only APIs, dead messaging or the dead-site URL; the player icon uses `chrome.runtime.getURL`.
 - Browser checklist (no toolbar button, no extra permissions, in-player button, click/Esc behaviour, fullscreen and theater mode, Firefox add-on ID): pending owner verification. The agent cannot load unpacked extensions, so no browser is claimed as passed.
-- No blockers found; no source changes were needed.
+- Blocker found in the owner's Chrome check: `Unrecognized manifest key 'developer'`. Fixed with owner approval by removing the Firefox-only `developer` key from the Chrome and Opera manifests and setting Firefox's `developer.name` to `Jean-Charbel VANNIER`. All three packages were rebuilt and revalidated; all structural checks pass. Chrome still needs an owner re-check after this fix.
 
 **Commit:** `test: validate browser packages` (or `fix: ...` if a blocker was fixed)
