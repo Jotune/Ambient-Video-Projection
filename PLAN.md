@@ -127,10 +127,34 @@ Read `AGENTS.md` first.
 
 ---
 
-## T6 — Validate and package
+## T6 — Rework the Ambivid canvas container size
 
 - Status: [ ] TODO
-- Depends on: T1, T2, T3, T4, T5
+- Depends on: T5
+- Files: `player.css`, `Ambivid.js`
+
+Read `AGENTS.md` first.
+
+**Goal:** The Ambivid canvas container has an explicit, adjustable size and stays centered over the player without the padding-bottom hack.
+
+**Done when:**
+
+- The container height no longer comes from `padding-bottom`. It is derived from the width (for example `aspect-ratio: 16 / 9`, which matches the current 66% × 9/16 = 37.125%) or set explicitly.
+- The container width is a single tunable value that can be increased without recalculating a separate padding percentage.
+- The duplicate `position` declaration on the container is removed.
+- The container stays centered over the player in normal, theater and fullscreen modes.
+- The canvas and player still fill the container, and the visual effect is unchanged at the current size.
+
+**Validation:** Rebuild; owner checks the player/canvas size and centering on a watch page in normal, theater and fullscreen modes.
+
+**Commit:** `fix: rework ambivid canvas container size`
+
+---
+
+## T7 — Validate and package
+
+- Status: [ ] TODO
+- Depends on: T1, T2, T3, T4, T5, T6
 - Files: `build/`, `dist/`, `PLAN.md`; source only for blocker fixes
 
 Read `AGENTS.md` first.
@@ -141,7 +165,7 @@ Read `AGENTS.md` first.
 
 - `npm run build` succeeds and the three zips are regenerated.
 - Structural manifest and zip checks from `AGENTS.md` pass.
-- Owner browser checklist passes, including Esc, canvas click, F11, and button placement.
+- Owner browser checklist passes, including Esc, canvas click, F11, button placement, and canvas container sizing and centering.
 - Results are recorded in this task.
 
 **Validation:** Agent runs the structural checks. Browser checks are owner-performed; unavailable browsers are reported, not claimed as passed.
