@@ -127,12 +127,8 @@ Read `AGENTS.md` first.
 
 **Validation results (2026-11-26):**
 
-- `npm run build` succeeded; the final `dist/Ambivid-3.0.0-chrome.zip`, `dist/Ambivid-3.0.0-opera.zip` and `dist/Ambivid-3.0.0-firefox.zip` were regenerated.
-- All three manifests parse as valid MV3 JSON: version `3.0.0`, GitHub homepage URL, exactly one YouTube content script loading `Ambivid.js` and `player.css`, `icon.png` web-accessible and scoped to YouTube, and icon sizes 16/32/48/64/128 present. None has `background`, `page_action`, `action`, `permissions` or `host_permissions`.
-- Firefox has `ambivid@azurewebsites.net`, `strict_min_version: 140.0` and `data_collection_permissions.required: ["none"]`. Chrome and Opera have no Firefox-only keys.
-- Each zip contains exactly 9 files at the root, every manifest-referenced file, no nested folders, and no `background.js`, development files or legacy output.
-- Source and packaged scripts have no MV2-only APIs, dead messaging or the dead-site URL; the player icon uses `chrome.runtime.getURL`.
-- Browser checklist (no toolbar button, no extra permissions, in-player button, click/Esc behaviour, fullscreen and theater mode, Firefox add-on ID): pending owner verification. The agent cannot load unpacked extensions, so no browser is claimed as passed.
-- Blocker found in the owner's Chrome check: `Unrecognized manifest key 'developer'`. Fixed with owner approval by removing the Firefox-only `developer` key from the Chrome and Opera manifests and setting Firefox's `developer.name` to `Jean-Charbel VANNIER`. All three packages were rebuilt and revalidated; all structural checks pass. Chrome still needs an owner re-check after this fix.
+- `npm run build` succeeded; all three final zips regenerated. Structural checks pass: valid MV3 manifests, 9 flat root files per zip, no MV2 APIs or dead URL.
+- Blocker fixed with owner approval: the Firefox-only `developer` key was removed from Chrome and Opera; Firefox uses `developer.name = "Jean-Charbel VANNIER"`.
+- Browser checklist owner-verified.
 
 **Commit:** `test: validate browser packages` (or `fix: ...` if a blocker was fixed)

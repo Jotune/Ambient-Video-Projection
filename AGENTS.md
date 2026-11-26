@@ -20,6 +20,7 @@ The project is moving from Manifest V2 to Manifest V3 and from one generic packa
 - No toolbar button. Do not add `action` or `page_action`.
 - No background page or service worker.
 - No API permissions. Do not add `permissions` or `host_permissions` keys, including `declarativeContent`, `tabs` or `storage`.
+- The `developer` manifest key is Firefox-only. Chrome and Opera reject it with `Unrecognized manifest key 'developer'`.
 - The only host access is the YouTube content script (`*://*.youtube.com/*`). A YouTube host warning is expected and acceptable.
 - No remote code and no external network calls.
 - The dead site `http://ambivid.jcgv.space/` must not appear in source, manifests or packages.
