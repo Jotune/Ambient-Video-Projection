@@ -107,7 +107,7 @@ Read `AGENTS.md` first.
 
 ## T5 — Validate all three browsers and produce the release
 
-- Status: [ ] TODO
+- Status: [x] DONE
 - Depends on: T1, T2, T3, T4
 - Files: `build/`, `dist/`, `PLAN.md`; source files only for blocker fixes
 
@@ -124,5 +124,15 @@ Read `AGENTS.md` first.
 - Any blocker found is fixed or reported to the owner.
 
 **Validation:** Agent runs structural checks and reports results. Browser checklist is performed by the owner; unavailable browsers are reported, not claimed as passed.
+
+**Validation results (2026-11-26):**
+
+- `npm run build` succeeded; the final `dist/Ambivid-3.0.0-chrome.zip`, `dist/Ambivid-3.0.0-opera.zip` and `dist/Ambivid-3.0.0-firefox.zip` were regenerated.
+- All three manifests parse as valid MV3 JSON: version `3.0.0`, GitHub homepage URL, exactly one YouTube content script loading `Ambivid.js` and `player.css`, `icon.png` web-accessible and scoped to YouTube, and icon sizes 16/32/48/64/128 present. None has `background`, `page_action`, `action`, `permissions` or `host_permissions`.
+- Firefox has `ambivid@azurewebsites.net`, `strict_min_version: 140.0` and `data_collection_permissions.required: ["none"]`. Chrome and Opera have no Firefox-only keys.
+- Each zip contains exactly 9 files at the root, every manifest-referenced file, no nested folders, and no `background.js`, development files or legacy output.
+- Source and packaged scripts have no MV2-only APIs, dead messaging or the dead-site URL; the player icon uses `chrome.runtime.getURL`.
+- Browser checklist (no toolbar button, no extra permissions, in-player button, click/Esc behaviour, fullscreen and theater mode, Firefox add-on ID): pending owner verification. The agent cannot load unpacked extensions, so no browser is claimed as passed.
+- No blockers found; no source changes were needed.
 
 **Commit:** `test: validate browser packages` (or `fix: ...` if a blocker was fixed)
