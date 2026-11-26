@@ -59,7 +59,7 @@ Read `AGENT.md` first.
 
 ## T3 — Make the build reproducible and remove legacy files
 
-- Status: [ ] TODO
+- Status: [x] DONE
 - Depends on: T2
 - Files: `package.json`, `package-lock.json`, `.gitignore`, `background.js`, `release/`
 
