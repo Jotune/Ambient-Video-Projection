@@ -8,11 +8,6 @@
 }
 
 #AmbividCanvasContainer {
-    /*position: absolute;
-    top: 14%;
-    left: 8%;
-    bottom: 14%;
-    right: 8%;*/
     position: relative;
     width: 66%;
     padding-bottom: 37.125%;
@@ -40,21 +35,15 @@
 }
 
 .AmbividPlayer {
-    /*position: absolute;
-    left: 50%;
-    top: 50%;
-    transform: translate(-50%, -50%);*/
-    /*background-color:transparent !important;*/
-    border: 8px solid #000;
     border-radius: 20px;
+    box-shadow: 2px 2px 20px 2px rgba(0,0,0.2);
 }
 
 #AmbividMainContainer .ytp-size-button.ytp-button {
     display: none;
 }
 
-.AmbividBtn {
-    position: relative;
-    top: -8px;
-    left: 6px;
+.AmbividBtn img {
+    margin-bottom: 11px;
+    margin-left: 5px;
 }

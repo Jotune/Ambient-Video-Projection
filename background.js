@@ -13,14 +13,3 @@ chrome.runtime.onInstalled.addListener(function () {
         }]);
     });
 });
-
-////On installation
-chrome.runtime.onInstalled.addListener(function () {
-    if (details.reason == "install" || details.reason == "update") {
-        chrome.tabs.create({ url: "http://ambivid.jcgv.space/" });
-    }
-});
-
-chrome.pageAction.onClicked.addListener(function () {
-    chrome.tabs.create({ url: "http://ambivid.jcgv.space/" });
-});

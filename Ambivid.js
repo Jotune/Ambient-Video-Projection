@@ -26,7 +26,7 @@ window.addEventListener("yt-navigate-finish", function (event) {
                     }
                 }
             });
-        } 
+        }
     }
 });
 
@@ -63,6 +63,7 @@ function StartAmbivid() {
             createContainer();
             createCanvas();
             positionVideo();
+            toggleFullScreen();
 
             ambivid = new Ambivid(video);
             ambivid.Start();
@@ -78,6 +79,7 @@ function StartAmbivid() {
 function StopAmbivid() {
     if (ambivid != null && ambivid.IsRunning()) {
         ambivid.Stop();
+        toggleFullScreen();
         toggleTheaterMode();
         resetpositionVideo();
         deleteContainer();
@@ -119,7 +121,7 @@ function createBtn() {
     ambividBtn.classList.add("ytp-button", "AmbividBtn");
     var img = document.createElement('img');
     img.src = chrome.extension.getURL("icon.png") || browser.extension.getURL("/icon.png");
-    img.width = 20;
+    img.height = 18;
     img.alt = "A";
 
     ambividBtn.appendChild(img);
@@ -212,6 +214,23 @@ function toggleTheaterMode() {
     document.getElementsByClassName("ytp-size-button ")[0].click();
 }
 
+function toggleFullScreen() {
+    if (!document.fullscreenElement) {
+        document.getElementById('AmbividMainContainer').requestFullscreen();
+    } else {
+        if (document.exitFullscreen) {
+            document.exitFullscreen();
+        }
+    }
+}
+
+// document.addEventListener('fullscreenchange', (event) => {
+//     if (document.fullscreenElement) {
+//         console.log(`Element entered full-screen mode.`);
+//         console.log(document.fullscreenElement);
+//     }
+// });
+
 //AMBIVID CORE
 //------------------------------------------------------------
 function Ambivid(video) {
@@ -228,7 +247,7 @@ function Ambivid(video) {
                 if (!video.paused) {
                     ctxAmbivid.drawImage(video, 0, 0);
                 }
-            }, 30);
+            }, 40);
             video.play();
         }
     }
