@@ -60,7 +60,7 @@ Read `AGENTS.md` first.
 
 ## T3 — Fix Esc and fullscreen restore on stop
 
-- Status: [ ] TODO
+- Status: [x] DONE
 - Depends on: T2
 - Files: `Ambivid.js`
 

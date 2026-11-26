@@ -14,6 +14,7 @@ var ambivid; // The Ambivid animation instance
 var videoPlaying;
 var player, playerParent, playerIndexInParent;
 var zindex = 1999999999 + 1;
+var ambividFullscreen = false; // Whether Ambivid itself entered fullscreen
 
 window.addEventListener("yt-navigate-finish", function () {
     if (window.location.href.indexOf("/watch") != -1) {
@@ -58,7 +59,13 @@ function StartAmbivid() {
             createContainer();
             createCanvas();
             positionVideo();
-            toggleFullScreen();
+
+            // Only enter fullscreen when the page is not already fullscreen,
+            // so F11 and user-started fullscreen are left untouched.
+            if (!document.fullscreenElement) {
+                enterFullScreen();
+                ambividFullscreen = true;
+            }
 
             ambivid = new Ambivid(video);
             ambivid.Start();
@@ -71,9 +78,15 @@ function StartAmbivid() {
 }
 
 function StopAmbivid() {
-    if (ambivid != null && ambivid.IsRunning()) {
+    // The animation may be paused (via the player fullscreen button) while the
+    // overlay is still active, so stop whenever a session exists.
+    if (ambivid != null) {
         ambivid.Stop();
-        toggleFullScreen();
+        // Leave fullscreen only when Ambivid entered it; user fullscreen stays.
+        if (ambividFullscreen) {
+            exitFullScreen();
+            ambividFullscreen = false;
+        }
         toggleTheaterMode();
         resetpositionVideo();
         deleteContainer();
@@ -88,6 +101,14 @@ function StopAmbivid() {
 
 document.addEventListener("keydown", function (event) {
     if (event.key === "Escape") {
+        StopAmbivid();
+    }
+});
+
+// The browser consumes Esc while fullscreen and exits it without firing this
+// keydown handler, so stop Ambivid when its fullscreen state goes away too.
+document.addEventListener("fullscreenchange", function () {
+    if (ambivid != null && !document.fullscreenElement) {
         StopAmbivid();
     }
 });
@@ -203,13 +224,15 @@ function toggleTheaterMode() {
     document.getElementsByClassName("ytp-size-button ")[0].click();
 }
 
-function toggleFullScreen() {
+function enterFullScreen() {
     if (!document.fullscreenElement) {
         document.getElementById('AmbividMainContainer').requestFullscreen();
-    } else {
-        if (document.exitFullscreen) {
-            document.exitFullscreen();
-        }
+    }
+}
+
+function exitFullScreen() {
+    if (document.fullscreenElement && document.exitFullscreen) {
+        document.exitFullscreen();
     }
 }
 
