@@ -30,7 +30,7 @@ The project is moving from Manifest V2 to Manifest V3 and from one generic packa
 
 ```
 .
-├── AGENT.md
+├── AGENTS.md
 ├── PLAN.md
 ├── LICENSE
 ├── Gruntfile.js
