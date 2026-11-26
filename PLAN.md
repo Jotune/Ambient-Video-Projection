@@ -96,10 +96,10 @@ Read `AGENT.md` first.
 - No MV2-only APIs remain (`chrome.extension.getURL`, `chrome.pageAction`, `chrome.declarativeContent`).
 - The player icon is resolved with `chrome.runtime.getURL`.
 - Dead background/popup messaging and stale website references are removed.
-- On a YouTube watch page, the in-player button appears and starts/stops the effect.
+- On a YouTube watch page, the in-player button appears and starts/stops the effect (owner-verified).
 - The Ambivid visual behavior is unchanged.
 
-**Validation:** Rebuild, load `build/chrome` unpacked, and test on a YouTube watch page.
+**Validation:** Rebuild and check source for MV2-only APIs and stale references. Agent cannot load unpacked extensions or test a real YouTube page; owner loads `build/chrome` and verifies the button.
 
 **Commit:** `fix: update content script for mv3`
 
@@ -117,11 +117,12 @@ Read `AGENT.md` first.
 
 **Done when:**
 
-- Chrome, Opera and Firefox pass the checklist in `AGENT.md`.
+- Each package passes the structural manifest/zip checks from `AGENT.md`.
+- Browser checklist results are owner-verified.
 - `dist/` contains the three final zips.
 - Validation results are recorded in this task.
 - Any blocker found is fixed or reported to the owner.
 
-**Validation:** Run the full browser checklist from `AGENT.md`.
+**Validation:** Agent runs structural checks and reports results. Browser checklist is performed by the owner; unavailable browsers are reported, not claimed as passed.
 
 **Commit:** `test: validate browser packages` (or `fix: ...` if a blocker was fixed)

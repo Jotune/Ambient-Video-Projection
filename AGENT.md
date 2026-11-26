@@ -90,7 +90,7 @@ Build:
 - Each zip has its files at the root, with no parent folder, no `background.js` and no development files.
 - Every file referenced by the manifest exists in the package.
 
-Browsers:
+Browsers (owner-performed; agent cannot load unpacked extensions):
 
 - Chrome: `chrome://extensions` -> Developer mode -> Load unpacked -> `build/chrome`.
 - Opera: `opera://extensions` -> Developer mode -> Load unpacked -> `build/opera`.
