@@ -8,7 +8,7 @@ Read `AGENT.md` first. Each task is self-contained. Do not read or edit other ta
 
 ## T1 — Add MV3 manifests for Chrome, Opera and Firefox
 
-- Status: [ ] TODO
+- Status: [x] DONE
 - Depends on: none
 - Files: `manifest.json`, `manifests/`, `icon*.png`
 

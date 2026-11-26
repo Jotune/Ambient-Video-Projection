@@ -1,0 +1,52 @@
+{
+	"author": "Jean-Charbel VANNIER",
+	"browser_specific_settings": {
+		"gecko": {
+			"id": "ambivid@azurewebsites.net",
+			"strict_min_version": "140.0"
+		}
+	},
+	"content_scripts": [
+		{
+			"css": [
+				"player.css"
+			],
+			"js": [
+				"Ambivid.js"
+			],
+			"matches": [
+				"*://*.youtube.com/*"
+			]
+		}
+	],
+	"data_collection_permissions": {
+		"required": [
+			"none"
+		]
+	},
+	"description": "Creates lights effects around Youtube's video player corresponding to the video content",
+	"developer": {
+		"name": "jotune"
+	},
+	"homepage_url": "https://github.com/Jotune/Ambient-Video-Projection",
+	"icons": {
+		"16": "icon16.png",
+		"32": "icon32.png",
+		"48": "icon48.png",
+		"64": "icon64.png",
+		"128": "icon128.png"
+	},
+	"manifest_version": 3,
+	"name": "Ambivid player for Youtube",
+	"version": "3.0.0",
+	"web_accessible_resources": [
+		{
+			"matches": [
+				"*://*.youtube.com/*"
+			],
+			"resources": [
+				"icon.png"
+			]
+		}
+	]
+}
