@@ -2,7 +2,7 @@
 
 Goal: ship Manifest V3 packages for Chrome, Opera and Firefox, one zip per browser, with no toolbar button and no API permissions.
 
-Read `AGENT.md` first. Each task is self-contained. Do not read or edit other tasks.
+Read `AGENTS.md` first. Each task is self-contained. Do not read or edit other tasks.
 
 ---
 
@@ -12,7 +12,7 @@ Read `AGENT.md` first. Each task is self-contained. Do not read or edit other ta
 - Depends on: none
 - Files: `manifest.json`, `manifests/`, `icon*.png`
 
-Read `AGENT.md` first.
+Read `AGENTS.md` first.
 
 **Goal:** Add three MV3 manifests in `manifests/` to replace the root MV2 manifest.
 
@@ -40,7 +40,7 @@ Read `AGENT.md` first.
 - Depends on: T1
 - Files: `Gruntfile.js`, `manifests/`, `build/`, `dist/`
 
-Read `AGENT.md` first.
+Read `AGENTS.md` first.
 
 **Goal:** One Grunt command produces one unpacked build and one zip per browser.
 
@@ -63,7 +63,7 @@ Read `AGENT.md` first.
 - Depends on: T2
 - Files: `package.json`, `package-lock.json`, `.gitignore`, `background.js`, `release/`
 
-Read `AGENT.md` first.
+Read `AGENTS.md` first.
 
 **Goal:** A fresh checkout can install and build with npm, and no legacy MV2 files remain.
 
@@ -83,11 +83,11 @@ Read `AGENT.md` first.
 
 ## T4 — Make the content script MV3-ready
 
-- Status: [ ] TODO
+- Status: [x] DONE
 - Depends on: T1, T2
 - Files: `Ambivid.js`, `player.css`
 
-Read `AGENT.md` first.
+Read `AGENTS.md` first.
 
 **Goal:** `Ambivid.js` runs under MV3 and the Ambivid button appears in the YouTube player without a toolbar action.
 
@@ -111,13 +111,13 @@ Read `AGENT.md` first.
 - Depends on: T1, T2, T3, T4
 - Files: `build/`, `dist/`, `PLAN.md`; source files only for blocker fixes
 
-Read `AGENT.md` first.
+Read `AGENTS.md` first.
 
 **Goal:** Confirm the three packages work in their browsers and regenerate the final 3.0.0 artifacts.
 
 **Done when:**
 
-- Each package passes the structural manifest/zip checks from `AGENT.md`.
+- Each package passes the structural manifest/zip checks from `AGENTS.md`.
 - Browser checklist results are owner-verified.
 - `dist/` contains the three final zips.
 - Validation results are recorded in this task.

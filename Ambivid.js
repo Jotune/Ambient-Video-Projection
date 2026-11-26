@@ -30,18 +30,6 @@ window.addEventListener("yt-navigate-finish", function (event) {
     }
 });
 
-//// Messages from the extention popup, defines if Ambivid starts or stop
-////------------------------------------------------------------
-//chrome.runtime.onMessage.addListener(
-//    function (request, sender, sendResponse) {
-//        if (request.message == "StartAmbivid") {
-//            StartAmbivid();
-//        } else if (request.message == "StopAmbivid") {
-//            StopAmbivid();
-//        }
-//    }
-//);
-
 // Start and Stop Methode
 //------------------------------------------------------------
 function StartAmbivid() {
@@ -69,7 +57,6 @@ function StartAmbivid() {
             ambivid.Start();
 
             unloadScrollBars();
-            //});
         } else {
             alert("There is no HTML5 video on this page");
         }
@@ -120,7 +107,7 @@ function createBtn() {
     ambividBtn.title = "Start Ambivid";
     ambividBtn.classList.add("ytp-button", "AmbividBtn");
     var img = document.createElement('img');
-    img.src = chrome.extension.getURL("icon.png") || browser.extension.getURL("/icon.png");
+    img.src = chrome.runtime.getURL("icon.png");
     img.height = 18;
     img.alt = "A";
 
@@ -135,7 +122,7 @@ function getVideo() {
     return document.getElementsByTagName("video")[0];
 }
 
-// Get the video player on the page depending on the website
+// Get the YouTube video player
 function getPlayer() {
     return document.getElementById("movie_player");
 }
@@ -204,8 +191,6 @@ function unloadScrollBars() {
 
 //Interract with Theater Mod (!!!Theader Mod is required so the progress bar can work correctly!!!)
 function isTheaterMod() {
-    //Old ytbe
-    //return document.getElementById("page").classList.contains("watch-stage-mode");
     return document.getElementById("player").classList.contains("ytp-large-width-mode");
 
 }
