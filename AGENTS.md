@@ -27,37 +27,41 @@ The project is moving from Manifest V2 to Manifest V3 and from one generic packa
 - Keep the Ambivid visual behavior. Change only what MV3 or current YouTube requires.
 - Manifest icons stay for the store and the extension management page. They are not a toolbar button.
 
-## Target layout
+## Repository layout
 
 ```
 .
 ├── AGENTS.md
 ├── PLAN.md
 ├── LICENSE
+├── .gitignore
 ├── Gruntfile.js
 ├── package.json
 ├── package-lock.json
-├── Ambivid.js
-├── player.css
-├── icon.png
-├── icon16.png
-├── icon32.png
-├── icon48.png
-├── icon64.png
-├── icon128.png
-├── icon512.png
-├── manifests/
-│   ├── chrome.json
-│   ├── opera.json
-│   └── firefox.json
+├── src/
+│   ├── Ambivid.js
+│   ├── player.css
+│   ├── icons/
+│   │   ├── icon.png
+│   │   ├── icon16.png
+│   │   ├── icon32.png
+│   │   ├── icon48.png
+│   │   ├── icon64.png
+│   │   ├── icon128.png
+│   │   └── icon512.png
+│   └── manifests/
+│       ├── chrome.json
+│       ├── opera.json
+│       └── firefox.json
 ├── build/                  # generated, git-ignored
 │   ├── chrome/
 │   ├── opera/
 │   └── firefox/
 ├── dist/                   # generated release zips, git-ignored
-├── published/              # historical zips, git-ignored
 └── node_modules/           # local tooling, git-ignored
 ```
+
+`src/` holds every runtime source file and the per-browser manifests. The Grunt build flattens `src/` into `build/<browser>/`, so the manifest and `chrome.runtime.getURL("icon.png")` keep basename-only references. Do not preserve `src/`, `icons/` or `manifests/` directories inside `build/` or the zips. `icon512.png` is store artwork and is not copied into the package.
 
 The root MV2 `manifest.json`, `background.js` and the `release/` folder were legacy files and have been removed.
 
@@ -87,9 +91,10 @@ The root MV2 `manifest.json`, `background.js` and the `release/` folder were leg
 Build:
 
 - `npm run build` succeeds.
-- `build/<browser>/` contains the matching manifest and only runtime files.
-- Each zip has its files at the root, with no parent folder, no `background.js` and no development files.
+- `build/<browser>/` contains the matching manifest and only runtime files, flat at its root.
+- Each zip has its files at the root, with no parent folder, no `src/` or `icons/` path, no `background.js` and no development files.
 - Every file referenced by the manifest exists in the package.
+- `icon512.png` is not packaged.
 
 Browsers (owner-performed; agent cannot load unpacked extensions):
 
@@ -112,6 +117,7 @@ If a browser is unavailable, say so. Do not claim it passed.
 
 - The original Grunt `compress` task packaged the wrong files. Always verify zip contents; a green build is not proof.
 - The original `release/` build omitted `icon16`, `icon32`, `icon48` and `icon128`, which the manifest references.
+- The build must flatten `src/` into the package root. Copying the tree as-is would create `src/`, `icons/` or `manifests/` paths that the manifest does not reference.
 - `chrome.extension.getURL` is unavailable in MV3.
 - `package.json` and `package-lock.json` pin the Grunt toolchain. `node_modules/` is local and not committed.
 - The working tree may contain uncommitted owner changes. Do not discard them.
@@ -121,7 +127,7 @@ If a browser is unavailable, say so. Do not claim it passed.
 - Work directly on `main`.
 - Conventional Commits, short subject, no body.
 - Examples: `feat: add mv3 manifests`, `build: package per browser`, `fix: update content script for mv3`.
-- Do not commit `node_modules/`, `build/`, `dist/` or `published/`.
+- Do not commit `node_modules/`, `build/`, `dist/`.
 - Do not amend or rebase unless the owner asks.
 
 ## Completing a task
