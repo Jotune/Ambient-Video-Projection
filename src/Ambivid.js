@@ -1,8 +1,10 @@
 ﻿// Ambivid configuration
 //------------------------------------------------------------
 const CONFIG = {
-    ANIMATION_INTERVAL: 40,
-    RESUME_INTERVAL: 30,
+    TARGET_FPS: 30,
+    // Longest canvas width in pixels. The canvas CSS size still fills the
+    // container; only the backing store is small and upscaled behind the blur.
+    CANVAS_MAX_WIDTH: 256,
     CONTROL_BAR_WIDTH: 1114,
     BUTTON_ICON_SIZE: 18
 };
@@ -239,26 +241,99 @@ function exitFullScreen() {
 //------------------------------------------------------------
 function Ambivid(video) {
     var canvasAmbivid = document.getElementById('AmbividCanvas');
-    var ctxAmbivid = canvasAmbivid.getContext('2d');
-    var animation;
+    var ctxAmbivid = canvasAmbivid.getContext('2d', { alpha: false });
+    var frameIntervalMs = 1000 / CONFIG.TARGET_FPS;
+    var videoFrameCallback = null; // Pending video frame callback handle
+    var animationFrameCallback = null; // Pending animation frame callback handle
+    var running = false;
+    var lastDrawTime = -Infinity; // The first frame is always drawn
+
+    // Size the canvas backing store. The CSS size is left untouched, so the
+    // small backing store is upscaled to the display size behind the blur.
+    function sizeCanvas() {
+        var videoWidth = video.videoWidth;
+        var videoHeight = video.videoHeight;
+        if (videoWidth > 0 && videoHeight > 0) {
+            var scale = Math.min(1, CONFIG.CANVAS_MAX_WIDTH / videoWidth);
+            canvasAmbivid.width = Math.round(videoWidth * scale);
+            canvasAmbivid.height = Math.round(videoHeight * scale);
+        }
+    }
+
+    function drawFrame() {
+        ctxAmbivid.drawImage(video, 0, 0, canvasAmbivid.width, canvasAmbivid.height);
+    }
+
+    // Draw at most TARGET_FPS frames per second. Video frame timestamps and
+    // animation frame timestamps share the performance.now() time origin.
+    function drawThrottled(timestamp) {
+        if (timestamp - lastDrawTime < frameIntervalMs) {
+            return;
+        }
+        lastDrawTime = timestamp;
+        drawFrame();
+    }
+
+    // requestVideoFrameCallback runs once per presented video frame, so the
+    // effect stays in sync with playback and idles while the video is paused,
+    // buffering or the tab is hidden.
+    function scheduleVideoFrame() {
+        videoFrameCallback = video.requestVideoFrameCallback(function (timestamp) {
+            videoFrameCallback = null;
+            if (running) {
+                drawThrottled(timestamp);
+                scheduleVideoFrame();
+            }
+        });
+    }
+
+    // Fallback for browsers without requestVideoFrameCallback.
+    function scheduleAnimationFrame() {
+        animationFrameCallback = window.requestAnimationFrame(function (timestamp) {
+            animationFrameCallback = null;
+            if (!running) {
+                return;
+            }
+            if (!video.paused) {
+                drawThrottled(timestamp);
+            }
+            scheduleAnimationFrame();
+        });
+    }
+
+    function startLoop() {
+        if (running) {
+            return;
+        }
+        running = true;
+        lastDrawTime = -Infinity;
+        if (typeof video.requestVideoFrameCallback === "function") {
+            scheduleVideoFrame();
+        } else {
+            scheduleAnimationFrame();
+        }
+    }
+
+    function stopLoop() {
+        running = false;
+        if (videoFrameCallback != null) {
+            video.cancelVideoFrameCallback(videoFrameCallback);
+            videoFrameCallback = null;
+        }
+        if (animationFrameCallback != null) {
+            window.cancelAnimationFrame(animationFrameCallback);
+            animationFrameCallback = null;
+        }
+    }
 
     this.Start = function () {
-        canvasAmbivid.setAttribute('width', video.videoWidth);
-        canvasAmbivid.setAttribute('height', video.videoHeight);
-
-        if (animation == null) {
-            animation = window.setInterval(function () {
-                if (!video.paused) {
-                    ctxAmbivid.drawImage(video, 0, 0);
-                }
-            }, CONFIG.ANIMATION_INTERVAL);
-            video.play();
-        }
+        sizeCanvas();
+        startLoop();
+        video.play();
     };
 
     this.Stop = function () {
-        window.clearInterval(animation);
-        animation = null;
+        stopLoop();
         ctxAmbivid.clearRect(0, 0, canvasAmbivid.width, canvasAmbivid.height);
         // Record whether the video was playing so playback can be restored later.
         videoPlaying = isVideoPlaying();
@@ -269,19 +344,14 @@ function Ambivid(video) {
     }
 
     this.Pause = function () {
-        window.clearInterval(animation);
-        animation = null;
+        stopLoop();
     };
 
     this.Resume = function () {
-        animation = window.setInterval(function () {
-            if (!video.paused) {
-                ctxAmbivid.drawImage(video, 0, 0);
-            }
-        }, CONFIG.RESUME_INTERVAL);
+        startLoop();
     };
 
     this.IsRunning = function () {
-        return animation != null;
+        return running;
     };
 }
