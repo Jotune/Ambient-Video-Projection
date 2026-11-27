@@ -1,4 +1,5 @@
 ﻿#AmbividMainContainer {
+    --ambivid-container-width: 72%;
     position: fixed;
     top: 0;
     left: 0;
@@ -7,11 +8,16 @@
     background-color: black;
 }
 
+@media (min-aspect-ratio: 2 / 1) {
+    #AmbividMainContainer {
+        --ambivid-container-width: 66%;
+    }
+}
+
 #AmbividCanvasContainer {
-    position: relative;
-    width: 66%;
-    padding-bottom: 37.125%;
     position: absolute;
+    width: var(--ambivid-container-width);
+    aspect-ratio: 16 / 9;
     left: 50%;
     top: 50%;
     transform: translate(-50%, -50%);

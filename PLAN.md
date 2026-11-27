@@ -107,7 +107,7 @@ Read `AGENTS.md` first.
 
 ## T5 — Rework the Ambivid canvas container size
 
-- Status: [ ] TODO
+- Status: [x] DONE
 - Depends on: T4
 - Files: `player.css`, `Ambivid.js`
 
