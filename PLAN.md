@@ -131,7 +131,7 @@ Read `AGENTS.md` first.
 
 ## T6 — Validate and package
 
-- Status: [ ] TODO
+- Status: [x] DONE
 - Depends on: T1, T2, T3, T4, T5
 - Files: `build/`, `dist/`, `PLAN.md`; source only for blocker fixes
 
@@ -149,3 +149,18 @@ Read `AGENTS.md` first.
 **Validation:** Agent runs the structural checks. Browser checks are owner-performed; unavailable browsers are reported, not claimed as passed.
 
 **Commit:** `test: validate ambivid controls`
+
+### Results (2026-11-27)
+
+- `npm run build`: PASS. Cleaned `build/` and `dist/` first, then rebuilt; all three zips regenerated without errors.
+- Structural checks: ALL PASS for Chrome, Opera and Firefox.
+  - Build dirs are flat with exactly the 9 runtime files (manifest, `Ambivid.js`, `player.css`, `icon.png`, `icon16/32/48/64/128.png`), no subdirectories.
+  - Each zip contains exactly those 9 files at the root — no parent folder, no `src/`, `icons/` or `manifests/` paths.
+  - Packaged `manifest.json` is byte-identical to its source manifest; `manifest_version` 3 and version `3.0.0` in all three.
+  - No `action`, `page_action`, `background`, `permissions` or `host_permissions` key — no toolbar button or extra permissions; only `*://*.youtube.com/*` host access.
+  - `developer` key present only in Firefox; Firefox id `ambivid@azurewebsites.net`, `strict_min_version` `140.0`, data collection `none`.
+  - Every manifest-referenced file exists in the package (8 references per browser).
+  - `background.js` and `icon512.png` are absent from both build dirs and zips.
+  - Dead site `http://ambivid.jcgv.space/` absent from all source files and packaged text files.
+- `node --check`: PASS on `src/Ambivid.js` and the packaged copy.
+- Browser checklist (watch page: button placement, click-to-start, Esc/canvas-click stop, F11, theater and fullscreen behavior, Firefox add-on ID and manifest warnings): **owner-performed — NOT run by the agent.** The agent cannot load unpacked/temporary extensions, so these items are not claimed as passed.
