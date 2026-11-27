@@ -2,7 +2,8 @@
 
 Goal: modernize `Ambivid.js`, make stopping reliable, and integrate the player button into the YouTube control bar.
 
-Read `AGENTS.md` first. Each task is self-contained. Do not read or edit other tasks. Tasks run in order on `main`.
+Read `AGENTS.md` first. Each task is self-contained. Do not read or edit other tasks other than the ones assigned.
+Tasks run in order on `main`.
 
 Owner decisions already made:
 
@@ -84,7 +85,7 @@ Read `AGENTS.md` first.
 
 ## T4 — Align the player button icon
 
-- Status: [ ] TODO
+- Status: [x] DONE
 - Depends on: T3
 - Files: `player.css`, `Ambivid.js`
 

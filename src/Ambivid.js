@@ -135,7 +135,6 @@ function createBtn() {
     ambividBtn.classList.add("ytp-button", "AmbividBtn");
     var img = document.createElement('img');
     img.src = chrome.runtime.getURL("icon.png");
-    img.height = CONFIG.BUTTON_ICON_SIZE;
     img.alt = "A";
 
     ambividBtn.appendChild(img);

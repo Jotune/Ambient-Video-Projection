@@ -43,7 +43,12 @@
     display: none;
 }
 
-.AmbividBtn img {
-    margin-bottom: 11px;
-    margin-left: 5px;
+#AmbividBtn.AmbividBtn {
+    display: block;
+    text-align: center;
+}
+
+#AmbividBtn.AmbividBtn img {
+    margin: auto;
+    height: 24px;
 }
