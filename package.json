@@ -3,6 +3,7 @@
 	"version": "3.0.0",
 	"private": true,
 	"description": "Creates lights effects around Youtube's video player corresponding to the video content",
+	"license": "GPL-3.0",
 	"scripts": {
 		"build": "grunt"
 	},
