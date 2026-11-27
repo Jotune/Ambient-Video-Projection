@@ -105,33 +105,10 @@ Read `AGENTS.md` first.
 
 ---
 
-## T5 — Place the button after the fullscreen control
+## T5 — Rework the Ambivid canvas container size
 
 - Status: [ ] TODO
 - Depends on: T4
-- Files: `Ambivid.js`, `player.css`
-
-Read `AGENTS.md` first.
-
-**Goal:** The Ambivid button sits at the right of the fullscreen control, in the same container.
-
-**Done when:**
-
-- The button is the direct sibling after the fullscreen control.
-- It is vertically aligned with the other controls and uses the same spacing.
-- The button appears once per watch page and survives navigation and player re-render.
-- Nothing else in the control bar changes.
-
-**Validation:** Owner checks placement, spacing and alignment in normal, theater and fullscreen modes.
-
-**Commit:** `fix: position ambivid button in player controls`
-
----
-
-## T6 — Rework the Ambivid canvas container size
-
-- Status: [ ] TODO
-- Depends on: T5
 - Files: `player.css`, `Ambivid.js`
 
 Read `AGENTS.md` first.
@@ -152,10 +129,10 @@ Read `AGENTS.md` first.
 
 ---
 
-## T7 — Validate and package
+## T6 — Validate and package
 
 - Status: [ ] TODO
-- Depends on: T1, T2, T3, T4, T5, T6
+- Depends on: T1, T2, T3, T4, T5
 - Files: `build/`, `dist/`, `PLAN.md`; source only for blocker fixes
 
 Read `AGENTS.md` first.
